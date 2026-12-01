@@ -39,3 +39,7 @@ Most factor repos report a raw Sharpe. This one stress-tests it (`alpha_research
 - **IC decay** — information coefficient at horizons 1/5/10/20 with the signal's half-life, which sets the rebalance frequency.
 
 Headline claim format: "After N trials, purged OOS and DSR/PBO correction, the effect remains X."
+
+## BTC sidekick (Deribit)
+
+`btc_sidekick/factors.py` builds BTC time-series factors from Deribit perp OHLCV and DVOL: 30-day momentum, trend vs 50-day mean, realized-vol regime, and the volatility risk premium (DVOL² − realized variance). Each factor is evaluated the same way as the equity factors — Spearman IC, net-of-cost Sharpe, Deflated Sharpe, and purged out-of-sample Sharpe — so BTC claims get no free pass.
