@@ -1,0 +1,30 @@
+# Alpha Factor Research
+
+Momentum (12-1), value (book-to-price), and quality (gross profit / assets, EBIT / equity) factor signals on a large-cap universe, backtested as monthly long-short quintile portfolios with transaction costs.
+
+## How it works
+
+1. `data.py` downloads adjusted prices (yfinance) and builds point-in-time fundamental panels: a statement only becomes visible at `available_date` (period end + 90 days by default), never at period end.
+2. `factors.py` winsorizes and cross-sectionally z-scores each signal.
+3. `portfolio.py` forms equal-weight long top-quintile / short bottom-quintile weights at each month-end; weights are shifted one day before earning returns (no same-day lookahead).
+4. `backtest.py` charges `cost_bps` on one-way turnover and computes rank IC against 21-day forward returns.
+5. `metrics.py` reports annualised return, Sharpe, max drawdown, turnover, mean IC and IC-IR, plus average factor correlations.
+6. `run.py` writes `summary.csv`, `factor_correlations.csv`, and four PNG plots to `output/`.
+
+## Usage
+
+```sh
+pip install -r requirements.txt
+python -m alpha_research.run
+pytest -v
+```
+
+Fundamentals come from `examples/fundamentals.csv` if present (columns: ticker, period_end, available_date, total_assets, total_equity, total_debt, gross_profit, ebit, net_income); otherwise yfinance statements are fetched with the same 90-day lag.
+
+## Caveats
+
+yfinance statements are current vintages, not as-first-reported, so restatements leak; the default universe is today's large caps (survivorship bias); value uses book equity / price without shares outstanding unless a shares panel is supplied.
+
+## Sources
+
+Jegadeesh & Titman (1993); Fama & French (1993); Novy-Marx (2013); Asness et al. (2019) Quality Minus Junk; yfinance docs.
