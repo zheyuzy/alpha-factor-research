@@ -4,7 +4,7 @@ Momentum (12-1), value (book-to-price), and quality (gross profit / assets, EBIT
 
 ## How it works
 
-1. `data.py` downloads adjusted prices (yfinance) and builds point-in-time fundamental panels: a statement only becomes visible at `available_date` (period end + 90 days by default), never at period end.
+1. `data.py` downloads adjusted prices (Alpaca Market Data API, `adjustment=all`) and builds point-in-time fundamental panels: a statement only becomes visible at `available_date` (period end + 90 days by default), never at period end.
 2. `factors.py` winsorizes and cross-sectionally z-scores each signal.
 3. `portfolio.py` forms equal-weight long top-quintile / short bottom-quintile weights at each month-end; weights are shifted one day before earning returns (no same-day lookahead).
 4. `backtest.py` charges `cost_bps` on one-way turnover and computes rank IC against 21-day forward returns.
@@ -19,15 +19,15 @@ python -m alpha_research.run
 pytest -v
 ```
 
-Fundamentals come from `examples/fundamentals.csv` if present (columns: ticker, period_end, available_date, total_assets, total_equity, total_debt, gross_profit, ebit, net_income); otherwise yfinance statements are fetched with the same 90-day lag.
+Fundamentals come from `examples/fundamentals.csv` if present (columns: ticker, period_end, available_date, total_assets, total_equity, total_debt, gross_profit, ebit, net_income); Alpaca has no fundamentals endpoint, so without the CSV the value/quality factors stay empty.
 
 ## Caveats
 
-yfinance statements are current vintages, not as-first-reported, so restatements leak; the default universe is today's large caps (survivorship bias); value uses book equity / price without shares outstanding unless a shares panel is supplied.
+CSV fundamentals are current vintages, not as-first-reported, so restatements leak; the default universe is today's large caps (survivorship bias); value uses book equity / price without shares outstanding unless a shares panel is supplied.
 
 ## Sources
 
-Jegadeesh & Titman (1993); Fama & French (1993); Novy-Marx (2013); Asness et al. (2019) Quality Minus Junk; yfinance docs.
+Jegadeesh & Titman (1993); Fama & French (1993); Novy-Marx (2013); Asness et al. (2019) Quality Minus Junk; Alpaca Market Data API docs.
 
 ## Backtest validation
 

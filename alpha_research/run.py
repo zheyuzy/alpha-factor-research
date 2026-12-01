@@ -5,7 +5,7 @@ from pathlib import Path
 
 from .backtest import backtest_all
 from .config import DEFAULT_CONFIG, Config
-from .data import download_prices, fetch_fundamentals_yfinance, load_fundamentals_csv
+from .data import download_prices, load_fundamentals_csv
 from .factors import build_factors
 from .metrics import factor_correlations, summary_table
 from .plotting import plot_cumulative, plot_factor_correlations, plot_ic, plot_turnover
@@ -20,8 +20,7 @@ def main(cfg: Config = DEFAULT_CONFIG):
     if cfg.fundamentals_csv and Path(cfg.fundamentals_csv).exists():
         fundamentals = load_fundamentals_csv(cfg.fundamentals_csv)
     else:
-        log.info("No fundamentals CSV; trying yfinance statements (point-in-time caveats apply)")
-        fundamentals = fetch_fundamentals_yfinance(cfg.tickers, cfg.filing_lag_days)
+        log.info("No fundamentals CSV; value/quality factors will be empty (Alpaca has no fundamentals endpoint)")
     factors = build_factors(prices, fundamentals, cfg.filing_lag_days)
     results = backtest_all(prices, factors, n_quantiles=cfg.n_quantiles, cost_bps=cfg.cost_bps, freq=cfg.rebalance)
     table = summary_table(results)

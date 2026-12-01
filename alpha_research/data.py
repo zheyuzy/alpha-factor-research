@@ -4,21 +4,17 @@ import logging
 
 import numpy as np
 import pandas as pd
-import yfinance as yf
+
+from .alpaca_client import close_panel
 
 log = logging.getLogger(__name__)
 
 
 def download_prices(tickers, start, end=None) -> pd.DataFrame:
-    data = yf.download(list(tickers), start=start, end=end, auto_adjust=True, progress=False, group_by="ticker")
-    frames = {}
-    for tk in tickers:
-        try:
-            frames[tk] = data[tk]["Close"] if len(tickers) > 1 else data["Close"]
-        except Exception as e:
-            log.warning("no prices for %s: %s", tk, e)
-    prices = pd.DataFrame(frames).sort_index()
-    prices.index = pd.to_datetime(prices.index).tz_localize(None)
+    prices = close_panel(list(tickers), start, end, adjustment="all")
+    if prices.empty:
+        log.warning("no prices returned for %s", tickers)
+        return prices
     return prices.dropna(how="all")
 
 
@@ -48,37 +44,11 @@ def pit_fundamental_panel(fundamentals, dates, tickers, field, lag_days=90) -> p
     return panel
 
 
-def fetch_fundamentals_yfinance(tickers, lag_days=90) -> pd.DataFrame:
-    rows = []
-    for tk in tickers:
-        try:
-            t = yf.Ticker(tk)
-            bs = t.balance_sheet
-            inc = t.financials
-            if bs is None or bs.empty:
-                continue
-            for col in bs.columns:
-                def get(df, names):
-                    for n in names:
-                        if n in df.index:
-                            v = df.loc[n, col]
-                            return float(v) if pd.notna(v) else np.nan
-                    return np.nan
-
-                rows.append({
-                    "ticker": tk,
-                    "period_end": pd.to_datetime(col),
-                    "available_date": pd.to_datetime(col) + pd.Timedelta(days=lag_days),
-                    "total_assets": get(bs, ["Total Assets"]),
-                    "total_equity": get(bs, ["Stockholders Equity", "Total Equity Gross Minority Interest"]),
-                    "total_debt": get(bs, ["Total Debt"]),
-                    "gross_profit": get(inc, ["Gross Profit"]),
-                    "ebit": get(inc, ["EBIT", "Operating Income"]),
-                    "net_income": get(inc, ["Net Income"]),
-                })
-        except Exception as e:
-            log.warning("fundamentals failed for %s: %s", tk, e)
-    return pd.DataFrame(rows)
+def fetch_fundamentals(tickers, lag_days=90) -> pd.DataFrame:
+    raise NotImplementedError(
+        "Alpaca's market-data API has no fundamentals endpoint. "
+        "Supply fundamentals via load_fundamentals_csv (see examples/fundamentals.csv)."
+    )
 
 
 def market_cap_proxy(prices, shares_panel):
