@@ -24,6 +24,13 @@ def btc_factors(ohlcv: pd.DataFrame, dvol: pd.DataFrame | None = None) -> pd.Dat
     return df
 
 
+def funding_carry_factor(funding: pd.DataFrame) -> pd.Series:
+    df = funding.copy()
+    df["date"] = pd.to_datetime(df["timestamp"]).dt.normalize()
+    daily = df.groupby("date")["interest_8h"].last()
+    return (daily * 3 * 365).rename("funding_annualised")
+
+
 def evaluate_factor(df: pd.DataFrame, factor: str, horizon=7, n_trials=1, cost_bps=10.0):
     work = df[[factor, "log_return"]].copy()
     work["forward"] = work["log_return"].shift(-horizon).rolling(horizon).sum().shift(-(horizon - 1))
