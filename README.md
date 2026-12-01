@@ -28,3 +28,14 @@ yfinance statements are current vintages, not as-first-reported, so restatements
 ## Sources
 
 Jegadeesh & Titman (1993); Fama & French (1993); Novy-Marx (2013); Asness et al. (2019) Quality Minus Junk; yfinance docs.
+
+## Backtest validation
+
+Most factor repos report a raw Sharpe. This one stress-tests it (`alpha_research/validation.py`):
+
+- **Purged K-fold with embargo** (López de Prado, AFML Ch. 7) so overlapping labels cannot leak between train and test.
+- **Deflated Sharpe Ratio** (Bailey & López de Prado, 2014) — adjusts the Sharpe for the number of trials run and non-normal returns.
+- **Probability of Backtest Overfitting** via CSCV (Bailey et al.) — how often the in-sample winner ranks below median out-of-sample.
+- **IC decay** — information coefficient at horizons 1/5/10/20 with the signal's half-life, which sets the rebalance frequency.
+
+Headline claim format: "After N trials, purged OOS and DSR/PBO correction, the effect remains X."
